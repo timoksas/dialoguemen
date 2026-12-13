@@ -1,5 +1,5 @@
 name: build
-on: [pull_request, push, workflow_dispatch]
+on: [push, workflow_dispatch]
 
 jobs:
   build:
@@ -7,6 +7,11 @@ jobs:
     steps:
       - name: checkout repository
         uses: actions/checkout@v6
+      - name: unpack project
+        run: |
+          mkdir project
+          for z in *.zip; do unzip -q -o "$z" -d project; done
+          ls project
       - name: setup jdk
         uses: actions/setup-java@v5
         with:
@@ -14,10 +19,12 @@ jobs:
           distribution: 'microsoft'
       - name: make gradle wrapper executable
         run: chmod +x ./gradlew
+        working-directory: project
       - name: build
         run: ./gradlew build
+        working-directory: project
       - name: capture build artifacts
         uses: actions/upload-artifact@v7
         with:
           name: Artifacts
-          path: build/libs/
+          path: project/build/libs/
